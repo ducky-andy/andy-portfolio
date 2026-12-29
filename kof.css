@@ -57,3 +57,6 @@ body{padding:0;background:#000}nav{max-width:none;background:none;padding:1rem}
 @media(max-aspect-ratio:1/1){#stages .map img{animation:pan 24s ease-in-out infinite alternate}#stages .map+.map img{animation-direction:alternate-reverse}}
 @keyframes pan{from{object-position:0 100%}to{object-position:100% 100%}}
 footer a{color:var(--gold)}footer p{text-transform:none;overflow-wrap:anywhere}
+
+.foot-links{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem}.foot-links a{display:inline-flex;align-items:center;gap:.5rem}.foot-links svg{width:1.2em;height:1.2em}
+footer .foot-links{justify-content:center;text-transform:none}
