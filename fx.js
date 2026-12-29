@@ -13,7 +13,10 @@ x.fillStyle='#ffb199';[A,B].forEach(p=>{x.beginPath();x.arc(p[0],p[1],3+Math.sin
 x.globalAlpha=1;if(!still)requestAnimationFrame(draw)}
 draw();addEventListener('resize',()=>{size();if(still)draw()});
 const q=s=>document.querySelectorAll(s);
-const info={net:['Networks','Cisco (basic)','Packet Tracer','Wireshark','Wi-Fi','OutdoorRouter'],sec:['Security','Security cameras','myQ cameras','LiftMaster myQ Video Keypad'],sys:['Systems','Ubuntu','Ubuntu Server','Windows','Windows Server','Active Directory','Proxmox cluster','VMware','VirtualBox','Remote Desktop'],hw:['Hardware','3 gaming PCs','ASUS and EVGA motherboards','Intel','AMD Ryzen','NVIDIA','RTX 3080 Ti','RTX 3070','EVGA 3080 Ti'],host:['Web & data','Cloudflare Pages','Cloudflare R2','GitHub','SQL Server','CSV import'],gate:['Gates','LiftMaster','Ghost Controls']};
+const info={net:['Networks','Cisco (basic)','Packet Tracer','Wireshark','Wi-Fi','OutdoorRouter'],sec:['Security','Security cameras','myQ cameras','LiftMaster myQ Video Keypad'],sys:['Systems','Ubuntu','Ubuntu Server','Windows','Windows Server','Active Directory','Proxmox cluster','VMware','VirtualBox','Remote Desktop'],hw:['Hardware','3 gaming PCs','ASUS and EVGA motherboards','Intel','AMD Ryzen','NVIDIA','Soldering','Console modding','RTX 3080 Ti','RTX 3070','EVGA 3080 Ti'],host:['Web & data','Cloudflare Pages','Cloudflare R2','GitHub','SQL Server','CSV import'],gate:['Gates','LiftMaster','Ghost Controls']};
+// the square tile opens the skill map in a pop-up window
+const tile=document.querySelector('.maptile'),dlg=document.getElementById('mapbox');
+if(tile){tile.onclick=()=>dlg.showModal();document.getElementById('mapclose').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}}
 const nodes=q('.map [data-k]'),lines=q('.map .flow'),panel=document.getElementById('detail'),map=document.querySelector('.map');
 if(map){const wrap=map.parentElement;wrap.classList.add('mapbox');let open=-1;
 const HOME=[[180,50],[68,150],[292,150],[68,300],[292,300],[180,390]],REACH=32;
@@ -26,6 +29,7 @@ const m=map.getScreenCTM(),e=out(i),P=new DOMPoint(HOME[i][0]+e[0],HOME[i][1]+e[
 const x=Math.max(8,Math.min(b.left+b.width/2-o.left-pw/2,o.width-pw-8)),y=up?b.top-o.top-ph-14:b.bottom-o.top+14;
 panel.style.left=x+'px';panel.style.top=y+'px';panel.style.setProperty('--tip',b.left+b.width/2-o.left-x+'px');panel.dataset.side=up?'u':'d';panel.classList.add('show')};
 nodes.forEach((n,i)=>{n.onclick=n.onpointerenter=n.onfocus=()=>pick(i);n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}}});
+if(dlg)dlg.addEventListener('close',close);
 wrap.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')close()});
 addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))close()});addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 // magnet: the pointer pulls on the lines and bubbles, and they spring back

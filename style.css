@@ -83,3 +83,13 @@ progress{width:100%;height:1.2rem;margin:.6rem 0;accent-color:var(--hot)}
 .map .flow{transition:stroke-width .25s,stroke .25s}.map .flow.on{stroke-width:9}
 
 .foot-links{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem}.foot-links a{display:inline-flex;align-items:center;gap:.5rem}.foot-links svg{width:1.2em;height:1.2em}
+
+/* loading dots while the terminal is empty */
+#out:empty::before{content:"";animation:dots 1.6s infinite}@keyframes dots{25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media(prefers-reduced-motion:reduce){#out:empty::before{content:"..."}}
+
+/* skill map tile and the window it opens */
+button.maptile{font:inherit;color:inherit;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:12rem}
+.maptile span{font:.75rem var(--mono);text-transform:uppercase;color:var(--hot)}
+#mapbox{margin:auto;width:min(36rem,94vw);max-height:92vh;padding:1rem;overflow:auto;background:#0e0e12;color:var(--ink);border:1px solid var(--hot);border-radius:.6rem}
+#mapbox::backdrop{background:#000c}#mapclose{display:block;margin:0 0 .5rem auto}#mapbox .map{max-height:74vh}
