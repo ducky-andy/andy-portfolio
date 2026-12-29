@@ -13,7 +13,7 @@ x.fillStyle='#ffb199';[A,B].forEach(p=>{x.beginPath();x.arc(p[0],p[1],3+Math.sin
 x.globalAlpha=1;if(!still)requestAnimationFrame(draw)}
 draw();addEventListener('resize',()=>{size();if(still)draw()});
 const q=s=>document.querySelectorAll(s);
-const info={net:['Networks','Cisco (basic)','Packet Tracer','Wireshark','Wi-Fi','OutdoorRouter'],sec:['Security','Security cameras','myQ cameras','LiftMaster myQ Video Keypad'],sys:['Systems','Ubuntu','Ubuntu Server','Windows','Windows Server','Active Directory','Proxmox cluster','VMware','VirtualBox','Remote Desktop'],hw:['Hardware','3 gaming PCs','ASUS motherboards','EVGA motherboards','Intel','AMD Ryzen','RTX 3080 Ti','RTX 3070','EVGA 3080 Ti'],host:['Web & data','Cloudflare Pages','Cloudflare R2','GitHub','SQL Server','CSV import'],gate:['Gates','LiftMaster','Ghost Controls']};
+const info={net:['Networks','Cisco (basic)','Packet Tracer','Wireshark','Wi-Fi','OutdoorRouter'],sec:['Security','Security cameras','myQ cameras','LiftMaster myQ Video Keypad'],sys:['Systems','Ubuntu','Ubuntu Server','Windows','Windows Server','Active Directory','Proxmox cluster','VMware','VirtualBox','Remote Desktop'],hw:['Hardware','3 gaming PCs','ASUS and EVGA motherboards','Intel','AMD Ryzen','NVIDIA','RTX 3080 Ti','RTX 3070','EVGA 3080 Ti'],host:['Web & data','Cloudflare Pages','Cloudflare R2','GitHub','SQL Server','CSV import'],gate:['Gates','LiftMaster','Ghost Controls']};
 const nodes=q('.map [data-k]'),lines=q('.map .flow'),panel=document.getElementById('detail'),map=document.querySelector('.map');
 if(map){const wrap=map.parentElement;wrap.classList.add('mapbox');let open=-1;
 const HOME=[[180,50],[68,150],[292,150],[68,300],[292,300],[180,390]],REACH=32;
