@@ -1,0 +1,3 @@
+(()=>{const cmds={help:'Commands: skills, school, contact, clear',skills:'Cisco (basic), Windows Server, Active Directory, Linux, Proxmox, VMware, VirtualBox, SQL Server (basic)',school:'2027, TSTC, Waco, TX',contact:'andysolis000@gmail.com'};
+const out=document.getElementById('out');out.textContent='Type help and press Enter.\n';
+document.getElementById('cmd').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toLowerCase();e.target.value='';if(v==='clear')out.textContent='';else out.textContent+='> '+v+'\n'+(Object.hasOwn(cmds,v)?cmds[v]:'Unknown command. Try help.')+'\n';out.scrollTop=out.scrollHeight}})();
