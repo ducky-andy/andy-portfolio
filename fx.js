@@ -16,11 +16,13 @@ const q=s=>document.querySelectorAll(s);
 const info={net:['Networks','Cisco (basic)','Packet Tracer','Wireshark','Wi-Fi','OutdoorRouter'],sec:['Security','Security cameras','myQ cameras','LiftMaster myQ Video Keypad'],sys:['Systems','Ubuntu','Ubuntu Server','Windows','Windows Server','Active Directory','Proxmox cluster','VMware','VirtualBox','Remote Desktop'],hw:['Hardware','3 gaming PCs','ASUS boards','Intel i9','Ryzen 9','RTX 3080 Ti','RTX 3070','EVGA 3080 Ti'],host:['Web & data','Cloudflare Pages','Cloudflare R2','GitHub','SQL Server','CSV import'],gate:['Gates','LiftMaster','Ghost Controls']};
 const nodes=q('.map [data-k]'),lines=q('.map .flow'),panel=document.getElementById('detail'),map=document.querySelector('.map');
 if(map){const wrap=map.parentElement;wrap.classList.add('mapbox');let open=-1;
+const HOME=[[180,50],[68,150],[292,150],[68,300],[292,300],[180,390]],REACH=32;
+const out=i=>{const X=HOME[i][0]-180,Y=HOME[i][1]-220,d=Math.hypot(X,Y);return[X/d*(still?0:REACH),Y/d*(still?0:REACH)]};
 const close=()=>{open=-1;panel.classList.remove('show');nodes.forEach((o,j)=>{o.setAttribute('aria-pressed',false);lines[j].classList.remove('on')})};
 const pick=i=>{if(open===i)return;open=i;const n=nodes[i],[title,...items]=info[n.dataset.k];nodes.forEach((o,j)=>{o.setAttribute('aria-pressed',i===j);lines[j].classList.toggle('on',i===j)});
 panel.innerHTML='<h3>'+title+'</h3><ul class="tags">'+items.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
 // pop up over the graph: above the bubble, or just under it for the top one
-const b=n.getBoundingClientRect(),o=wrap.getBoundingClientRect(),pw=panel.offsetWidth,ph=panel.offsetHeight,up=i!==0;
+const m=map.getScreenCTM(),e=out(i),P=new DOMPoint(HOME[i][0]+e[0],HOME[i][1]+e[1]).matrixTransform(m),b={left:P.x-77*m.a,width:154*m.a,top:P.y-32*m.a,bottom:P.y+32*m.a},o=wrap.getBoundingClientRect(),pw=panel.offsetWidth,ph=panel.offsetHeight,up=i!==0;
 const x=Math.max(8,Math.min(b.left+b.width/2-o.left-pw/2,o.width-pw-8)),y=up?b.top-o.top-ph-14:b.bottom-o.top+14;
 panel.style.left=x+'px';panel.style.top=y+'px';panel.style.setProperty('--tip',b.left+b.width/2-o.left-x+'px');panel.dataset.side=up?'u':'d';panel.classList.add('show')};
 nodes.forEach((n,i)=>{n.onclick=n.onpointerenter=n.onfocus=()=>pick(i);n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}}});
@@ -35,6 +37,9 @@ addEventListener('pointermove',e=>{const m=map.getScreenCTM();if(m)mouse=new DOM
 ['pointercancel','pointerup'].forEach(t=>addEventListener(t,e=>{if(e.pointerType!=='mouse')mouse=null}));
 document.documentElement.onpointerleave=()=>mouse=null;
 (function pull(){springs.forEach(p=>{let tx=0,ty=0;if(mouse){const X=mouse.x-p.x,Y=mouse.y-p.y,d=Math.hypot(X,Y)||1,k=Math.max(0,1-d/p.reach),step=Math.min(d,p.max*k*2)/d;tx=X*step;ty=Y*step}
+const j=springs.indexOf(p),i=j%6;
+// the selected line stretches out and shoves everything else away
+if(open>=0){const e=out(open),f=j<6?.5:1;if(i===open){tx+=e[0]*f;ty+=e[1]*f}else{const X=p.x-HOME[open][0]-e[0],Y=p.y-HOME[open][1]-e[1],d=Math.hypot(X,Y)||1,push=30*Math.max(0,1-d/330);tx+=X/d*push;ty+=Y/d*push}}
 p.vx=(p.vx+(tx-p.dx)*.12)*.8;p.vy=(p.vy+(ty-p.dy)*.12)*.8;p.dx+=p.vx;p.dy+=p.vy});
 nodes.forEach((n,i)=>{const b=springs[i+6],c=springs[i];n.style.translate=b.dx+'px '+b.dy+'px';
 lines[i].setAttribute('d',`M180 220Q${c.x+c.dx} ${c.y+c.dy} ${home[i][0]+b.dx} ${home[i][1]+b.dy}`)});
