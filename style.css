@@ -57,3 +57,13 @@ progress{width:100%;height:1.2rem;margin:.6rem 0;accent-color:var(--hot)}
 
 /* soundcloud volume */
 .vol{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;width:fit-content;margin:.8rem 0 0 auto;font:.75rem var(--mono);text-transform:uppercase}.vol input{width:8rem;padding:0;border:0;background:none;accent-color:var(--hot)}.vol output{min-width:3.5em;text-align:right}
+
+/* experience title, same look as the page titles */
+.xl{font-size:clamp(2.6rem,11vw,8.5rem);line-height:.92;letter-spacing:-.04em;margin:4rem 0 2rem;font-weight:700;scroll-margin-top:1rem}
+.xl i{font-style:normal;display:inline-block;transition:translate .25s,color .25s}.xl i:hover{translate:0 -.1em;color:var(--hot)}
+/* skill map */
+.map{display:block;width:100%;max-width:34rem;margin:auto;font:700 16px 'Space Grotesk',system-ui,sans-serif;text-anchor:middle}
+.map .flow{stroke:var(--hot);stroke-width:2}.map rect{fill:#141418;stroke:var(--hot);stroke-width:2}.map .hub{fill:var(--hot)}
+.map text{fill:var(--ink)}.map .me{fill:#0a0a0a;letter-spacing:.1em}.map .sm{font:11px var(--mono);fill:#aaa6a0}
+/* contact info at the bottom of every page */
+.site-foot{max-width:76rem;margin:0 auto;border-top:1px solid var(--line);padding:1.5rem 0;overflow-wrap:anywhere}

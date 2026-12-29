@@ -56,3 +56,4 @@ body{padding:0;background:#000}nav{max-width:none;background:none;padding:1rem}
 /* tall screens: each map slowly pans so the whole stage gets seen */
 @media(max-aspect-ratio:1/1){#stages .map img{animation:pan 24s ease-in-out infinite alternate}#stages .map+.map img{animation-direction:alternate-reverse}}
 @keyframes pan{from{object-position:0 100%}to{object-position:100% 100%}}
+footer a{color:var(--gold)}footer p{text-transform:none;overflow-wrap:anywhere}
