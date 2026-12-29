@@ -19,23 +19,27 @@ if(map){const wrap=map.parentElement;wrap.classList.add('mapbox');let open=-1;
 const close=()=>{open=-1;panel.classList.remove('show');nodes.forEach((o,j)=>{o.setAttribute('aria-pressed',false);lines[j].classList.remove('on')})};
 const pick=i=>{if(open===i)return;open=i;const n=nodes[i],[title,...items]=info[n.dataset.k];nodes.forEach((o,j)=>{o.setAttribute('aria-pressed',i===j);lines[j].classList.toggle('on',i===j)});
 panel.innerHTML='<h3>'+title+'</h3><ul class="tags">'+items.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
-// put the box beside its bubble, or under / over it when the screen is narrow
-const b=n.getBoundingClientRect(),o=wrap.getBoundingClientRect(),pw=panel.offsetWidth,ph=panel.offsetHeight,vw=document.documentElement.clientWidth,left=b.left+b.width/2<o.left+o.width/2;
-let x=left?b.left-pw-14:b.right+14,y=b.top+b.height/2-ph/2,side=left?'l':'r';
-if(x<8||x+pw>vw-8){x=Math.max(8,Math.min(b.left+b.width/2-pw/2,vw-pw-8));const up=b.top>o.top+o.height/2;y=up?b.top-ph-14:b.bottom+14;side=up?'u':'d'}
-panel.style.left=x-o.left-wrap.clientLeft+'px';panel.style.top=y-o.top-wrap.clientTop+'px';panel.dataset.side=side;panel.classList.add('show')};
+// pop up over the graph: above the bubble, or just under it for the top one
+const b=n.getBoundingClientRect(),o=wrap.getBoundingClientRect(),pw=panel.offsetWidth,ph=panel.offsetHeight,up=i!==0;
+const x=Math.max(8,Math.min(b.left+b.width/2-o.left-pw/2,o.width-pw-8)),y=up?b.top-o.top-ph-14:b.bottom-o.top+14;
+panel.style.left=x+'px';panel.style.top=y+'px';panel.style.setProperty('--tip',b.left+b.width/2-o.left-x+'px');panel.dataset.side=up?'u':'d';panel.classList.add('show')};
 nodes.forEach((n,i)=>{n.onclick=n.onpointerenter=n.onfocus=()=>pick(i);n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}}});
 wrap.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')close()});
 addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))close()});addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-// bubbles lean toward a nearby pointer
-if(!still){const home=[[180,50],[68,150],[292,150],[68,300],[292,300],[180,390]],depth=[1,.7,.85,.9,.75,.95],hub=[map.querySelector('.hub'),map.querySelector('.me')];
-let tx=0,ty=0,cx=0,cy=0;
-addEventListener('pointermove',e=>{const r=map.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,near=Math.abs(dx)<r.width/2+150&&Math.abs(dy)<r.height/2+150;
-tx=near?Math.max(-1,Math.min(1,dx/(r.width/2))):0;ty=near?Math.max(-1,Math.min(1,dy/(r.height/2))):0});
-(function move(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;const hx=cx*8,hy=cy*8;
-nodes.forEach((n,i)=>{const X=cx*18*depth[i],Y=cy*18*depth[i];n.setAttribute('transform',`translate(${X} ${Y})`);lines[i].setAttribute('d',`M${180+hx} ${220+hy}L${home[i][0]+X} ${home[i][1]+Y}`)});
-hub.forEach(h=>h.setAttribute('transform',`translate(${hx} ${hy})`));
-map.style.transform=`perspective(700px) rotateY(${cx*9}deg) rotateX(${-cy*9}deg)`;requestAnimationFrame(move)})()}}
+// magnet: the pointer pulls on the lines and bubbles, and they spring back
+if(!still){const home=[[180,50],[68,150],[292,150],[68,300],[292,300],[180,390]];let mouse=null;
+// one spring per line middle, then one per bubble
+const springs=[...home.map(([x,y])=>({x:(180+x)/2,y:(220+y)/2,reach:170,max:55})),...home.map(([x,y])=>({x,y,reach:110,max:14}))];
+springs.forEach(p=>{p.dx=p.dy=p.vx=p.vy=0});
+addEventListener('pointermove',e=>{const m=map.getScreenCTM();if(m)mouse=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse())});
+['pointercancel','pointerup'].forEach(t=>addEventListener(t,e=>{if(e.pointerType!=='mouse')mouse=null}));
+document.documentElement.onpointerleave=()=>mouse=null;
+(function pull(){springs.forEach(p=>{let tx=0,ty=0;if(mouse){const X=mouse.x-p.x,Y=mouse.y-p.y,d=Math.hypot(X,Y)||1,k=Math.max(0,1-d/p.reach),step=Math.min(d,p.max*k*2)/d;tx=X*step;ty=Y*step}
+p.vx=(p.vx+(tx-p.dx)*.12)*.8;p.vy=(p.vy+(ty-p.dy)*.12)*.8;p.dx+=p.vx;p.dy+=p.vy});
+nodes.forEach((n,i)=>{const b=springs[i+6],c=springs[i];n.style.translate=b.dx+'px '+b.dy+'px';
+lines[i].setAttribute('d',`M180 220Q${c.x+c.dx} ${c.y+c.dy} ${home[i][0]+b.dx} ${home[i][1]+b.dy}`)});
+requestAnimationFrame(pull)})()}
+}
 q('[data-c]').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById('cmd');i.value=b.dataset.c;i.onkeydown({key:'Enter',target:i})}));
 const type=document.getElementById('type');if(type)type.textContent='IT support';
 if(still)return;
