@@ -74,4 +74,9 @@ progress{width:100%;height:1.2rem;margin:.6rem 0;accent-color:var(--hot)}
 .feature{grid-column:1/-1}.feature .btn{margin-top:1rem}#projects{scroll-margin-top:1rem}
 .map [data-k]{cursor:pointer}.map [data-k]:hover rect,.map [data-k]:focus-visible rect{stroke:var(--ink)}
 .map [aria-pressed=true] rect{fill:var(--hot)}.map [aria-pressed=true] text{fill:#0a0a0a}.map .flow.on{stroke:var(--blue);stroke-width:5}
-#detail{min-height:8rem;margin-top:1rem;text-align:center}#detail .tags{justify-content:center}
+.mapbox{position:relative}.mapbox:has(#detail.show){z-index:5}.map{overflow:visible}
+#detail{position:absolute;width:13rem;padding:.9rem 1rem;background:#0e0e12;border:2px solid var(--hot);border-radius:.6rem;box-shadow:0 0 28px #ff5a3c66;opacity:0;visibility:hidden;scale:.7;pointer-events:none;transition:opacity .2s,scale .25s}
+#detail.show{opacity:1;visibility:visible;scale:1}#detail .tags{margin-top:0}
+#detail::after{content:"";position:absolute;width:12px;height:12px;background:var(--hot);rotate:45deg}
+#detail[data-side=l]::after{right:-8px;top:calc(50% - 6px)}#detail[data-side=r]::after{left:-8px;top:calc(50% - 6px)}
+#detail[data-side=d]::after{top:-8px;left:calc(50% - 6px)}#detail[data-side=u]::after{bottom:-8px;left:calc(50% - 6px)}
