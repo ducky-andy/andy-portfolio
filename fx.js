@@ -1,22 +1,46 @@
 (()=>{const still=matchMedia('(prefers-reduced-motion:reduce)').matches,c=document.getElementById('bg'),x=c.getContext('2d'),home=document.body.dataset.page==='index';
 let W,H,t=0,mx=0,my=0;const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();
 const dots=Array.from({length:1100},(_,i)=>{const y=1-2*(i+.5)/1100,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
-const hubs=[20,140,300,450,610,770,900,1040].map(i=>dots[i]);
+// stars, plus where each particle has been pushed to and how fast it is moving
+const stars=Array.from({length:180},()=>[Math.random(),Math.random(),Math.random()*6.3,Math.random()<.08?2.2:1.3]);
+const push=dots.map(()=>[0,0,0,0]);let px0=-1e4,py0=-1e4;
+addEventListener('pointermove',e=>{px0=e.clientX;py0=e.clientY});addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')px0=py0=-1e4});
 // globe spin: w is the turn per frame around the screen's x, y and z axes, so it can go any way
 const BASE=.0025,cs=Math.cos(.35),sn=Math.sin(.35);let w=[0,BASE*cs,BASE*sn],held=null,coast=0,gx=0,gy=0,gr=0;
 let axes=[[1,0,0],[0,cs,sn],[0,-sn,cs]];
 const turn=v=>{const n=Math.hypot(...v);if(!n)return;const[i,j,k]=v.map(q=>q/n),C=Math.cos(n),S=Math.sin(n);
 axes=axes.map(([X,Y,Z])=>{const d=(i*X+j*Y+k*Z)*(1-C);return[X*C+(j*Z-k*Y)*S+i*d,Y*C+(k*X-i*Z)*S+j*d,Z*C+(i*Y-j*X)*S+k*d]})};
-// stars, placed as fractions of the screen so they survive resizing
-const stars=Array.from({length:180},()=>[Math.random(),Math.random(),Math.random()*6.3,Math.random()<.08?2.2:1.3]);
-function draw(){t+=BASE;if(!held){const n=Math.hypot(...w);if(performance.now()>coast&&n){const m=n+(BASE-n)*.03;w=w.map(q=>q*m/n)}turn(w)}x.clearRect(0,0,W,H);const m=W<800,R=m?W*.6:Math.min(W*.34,H*.62),cx=m?W*.85:home?W*.76:W*1.02,cy=H*.46,a=mx*1.2,b=my*.5;gx=cx;gy=cy;gr=R;
-const P=([ox,oy,oz])=>{const[px,py,pz]=[0,1,2].map(k=>axes[0][k]*ox+axes[1][k]*oy+axes[2][k]*oz);const X=px*Math.cos(a)+pz*Math.sin(a),Z=pz*Math.cos(a)-px*Math.sin(a),Y=py*Math.cos(b)-Z*Math.sin(b);return[cx+X*R,cy+Y*R,py*Math.sin(b)+Z*Math.cos(b)]};
+// two spheres in two places. whichever is in the big place gets the spin controls and effects
+const BLUE={core:['#05060c','#0b1533','#3b7bff','#3b7bff00'],dot:z=>`rgba(170,200,255,${.15+z*.6})`,hit:(z,h)=>`rgba(${170-h*60|0},${200+h*55|0},255,${Math.min(1,.15+z*.6+h*.45)})`,stir:z=>`rgba(127,243,255,${.5+z*.5})`};
+const GOLD={core:['#120703','#3a1606','#ff7a2a','#ff7a2a00'],dot:z=>`rgba(255,196,120,${.2+z*.65})`,hit:(z,h)=>`rgba(255,${196+h*55|0},${120+h*110|0},${Math.min(1,.2+z*.65+h*.45)})`,stir:z=>`rgba(255,240,190,${.5+z*.5})`};
+let goal=0,swap=0;
+const places=()=>{const m=W<800;return{big:[m?W*.85:home?W*.76:W*1.02,H*.46,m?Math.min(W*.6,360):Math.min(W*.34,H*.62,380)],small:[W*.3,H*.24,Math.max(28,Math.min(70,W*.045))]}};
+const sphere=(skin,[cx,cy,R],fx,main)=>{
+const g=x.createRadialGradient(cx-R*.4,cy-R*.2,R*.6,cx,cy,R*1.18);[0,.72,.85,1].forEach((at,n)=>g.addColorStop(at,skin.core[n]));x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.18,0,7);x.fill();
+// the big one turns with your drags; the small one just turns slowly by itself
+const C=Math.cos(t*.6),S=Math.sin(t*.6),wave=(t*6)%3-1.5,[U,V,N]=axes;
+dots.forEach(([ox,oy,oz],i)=>{let X,Y,z;if(main){X=U[0]*ox+V[0]*oy+N[0]*oz;Y=U[1]*ox+V[1]*oy+N[1]*oz;z=U[2]*ox+V[2]*oy+N[2]*oz}else{X=ox*C+oz*S;Y=oy;z=oz*C-ox*S}
+let px=cx+X*R,py=cy+Y*R,hit=0,stir=0;
+if(fx){const o=push[i],dx=px+o[0]-px0,dy=py+o[1]-py0,far=Math.hypot(dx,dy)||1;if(far<90&&z>0){const f=(1-far/90)*3.2;o[2]+=dx/far*f;o[3]+=dy/far*f}
+o[2]=(o[2]-o[0]*.04)*.88;o[3]=(o[3]-o[1]*.04)*.88;o[0]+=o[2];o[1]+=o[3];px+=o[0];py+=o[1];
+hit=Math.max(0,1-Math.abs((py-cy)/R-wave)/.22);stir=Math.min(1,Math.hypot(o[0],o[1])/30)}
+if(z<=0)return;const size=Math.max(1.3,Math.min(2,R/60))+hit*1.6+stir*1.5;
+x.fillStyle=stir>.15?skin.stir(z):hit?skin.hit(z,hit):skin.dot(z);x.fillRect(px-size/2,py-size/2,size,size)})};
+function draw(){t+=BASE;if(!held){const n=Math.hypot(...w);if(performance.now()>coast&&n){const m=n+(BASE-n)*.03;w=w.map(q=>q*m/n)}turn(w)}x.clearRect(0,0,W,H);
 x.fillStyle='#dbe6ff';stars.forEach(([sx,sy,o,z])=>{x.globalAlpha=.45+.3*Math.sin(t*14+o);x.fillRect(sx*W,sy*H,z,z)});
-x.globalAlpha=(m||!home)?.5:1;
-const g=x.createRadialGradient(cx-R*.4,cy-R*.2,R*.6,cx,cy,R*1.18);g.addColorStop(0,'#05060c');g.addColorStop(.72,'#0b1533');g.addColorStop(.85,'#3b7bff');g.addColorStop(1,'#3b7bff00');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.18,0,7);x.fill();
-dots.forEach(d=>{const[px,py,z]=P(d);if(z>0){x.fillStyle=`rgba(170,200,255,${.15+z*.6})`;x.fillRect(px,py,2,2)}});
-hubs.forEach((h,i)=>{const n=hubs[(i+3)%hubs.length],A=P(h),B=P(n);if(A[2]<0||B[2]<0)return;x.fillStyle='#ffb199';[A,B].forEach(p=>{x.beginPath();x.arc(p[0],p[1],3+Math.sin(t*60+i),0,7);x.fill()})});
+// move toward the goal; 0 means blue is big, 1 means the sun is big
+swap=still?goal:goal>swap?Math.min(goal,swap+.014):Math.max(goal,swap-.014);
+const e=swap*swap*(3-2*swap),{big,small}=places(),mix=(a,b,k,lift)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+Math.sin(k*Math.PI)*H*lift,a[2]+(b[2]-a[2])*k];
+[gx,gy,gr]=big;
+const dim=(W<800||!home)?.5:1;
+const items=[{skin:BLUE,at:mix(big,small,e,.16),main:e<.5,fx:!still&&swap===0,alpha:dim+(1-dim)*e},{skin:GOLD,at:mix(small,big,e,-.16),main:e>=.5,fx:!still&&swap===1,alpha:1+(dim-1)*e}];
+// smaller first, so the bigger one passes in front
+items.sort((a,b)=>a.at[2]-b.at[2]).forEach(o=>{x.globalAlpha=o.alpha;sphere(o.skin,o.at,o.fx,o.main)});
 x.globalAlpha=1;if(!still)requestAnimationFrame(draw)}
+// click the small sphere to trade places
+const overSmall=e=>{const second=document.getElementById('more'),[sx,sy,r]=places().small;return home&&(!second||e.clientY<second.getBoundingClientRect().top)&&!(e.target.closest&&e.target.closest('a,button,input,.win,.info,.intro,.stats'))&&Math.hypot(e.clientX-sx,e.clientY-sy)<r*1.3};
+addEventListener('click',e=>{if(!overSmall(e)||swap!==goal)return;goal=1-goal;push.forEach(o=>o.fill(0));if(still)draw()});
+addEventListener('pointermove',e=>{if(overSmall(e))setTimeout(()=>document.body.style.cursor='pointer')});
 draw();addEventListener('resize',()=>{size();if(still)draw()});
 const q=s=>document.querySelectorAll(s);
 const info={net:['Networks','Cisco (basic)','Packet Tracer','Wireshark','Wi-Fi','OutdoorRouter'],sec:['Security','Security cameras','myQ cameras','LiftMaster myQ Video Keypad'],sys:['Systems','Ubuntu','Ubuntu Server','Windows','Windows Server','Active Directory','Proxmox cluster','VMware','VirtualBox','Remote Desktop'],hw:['Hardware','3 gaming PCs','ASUS and EVGA motherboards','Intel','AMD Ryzen','NVIDIA','Soldering','Console modding','RTX 3080 Ti','RTX 3070','EVGA 3080 Ti'],host:['Web & data','Cloudflare Pages','Cloudflare R2','GitHub','SQL Server','CSV import'],gate:['Gates','LiftMaster','Ghost Controls']};
@@ -76,10 +100,10 @@ const over=e=>top(e)&&!e.target.closest(busy)&&Math.hypot(e.clientX-gx,e.clientY
 document.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
 addEventListener('pointerdown',e=>{if(e.button||!over(e))return;e.preventDefault();held={id:e.pointerId,x:e.clientX,y:e.clientY,trail:[[e.timeStamp,e.clientX,e.clientY]]};document.body.style.userSelect='none';document.body.style.cursor='grabbing'});
 addEventListener('pointermove',e=>{if(!held){document.body.style.cursor=over(e)?'grab':'';return}if(e.pointerId!==held.id)return;
-turn([-(e.clientY-held.y)/gr,(e.clientX-held.x)/gr,0]);held.x=e.clientX;held.y=e.clientY;held.trail.push([e.timeStamp,e.clientX,e.clientY]);while(held.trail.length>2&&e.timeStamp-held.trail[0][0]>100)held.trail.shift()});
-const drop=e=>{if(!held||e.pointerId!==held.id)return;const[t0,x0,y0]=held.trail[0],k=16.7/Math.max(e.timeStamp-t0,16)/gr,vx=-(held.y-y0)*k,vy=(held.x-x0)*k,speed=Math.hypot(vx,vy);
-// a swipe sets the new direction and speed for a moment; a still hold just carries on
-if(speed>.004){const m=Math.min(.12,speed)/speed;w=[vx*m,vy*m,0];coast=performance.now()+1200}
+turn(axes[1].map(q=>q*(e.clientX-held.x)/gr));held.x=e.clientX;held.y=e.clientY;held.trail.push([e.timeStamp,e.clientX,e.clientY]);while(held.trail.length>2&&e.timeStamp-held.trail[0][0]>100)held.trail.shift()});
+const drop=e=>{if(!held||e.pointerId!==held.id)return;const[t0,x0]=held.trail[0],v=(held.x-x0)*16.7/Math.max(e.timeStamp-t0,16)/gr;
+// a sideways swipe sets the new direction and speed for a moment; a still hold just carries on
+if(Math.abs(v)>.004){const m=Math.max(-.12,Math.min(.12,v));w=axes[1].map(q=>q*m);coast=performance.now()+1200}
 held=null;document.body.style.userSelect='';document.body.style.cursor=''};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 q('.pill,.btn,.win,.info,.stats div,.block').forEach(el=>{const btn=el.matches('.pill,.btn');
