@@ -14,7 +14,7 @@ axes=axes.map(([X,Y,Z])=>{const d=(i*X+j*Y+k*Z)*(1-C);return[X*C+(j*Z-k*Y)*S+i*d
 const BLUE={core:['#05060c','#0b1533','#3b7bff','#3b7bff00'],dot:z=>`rgba(170,200,255,${.15+z*.6})`,hit:(z,h)=>`rgba(${170-h*60|0},${200+h*55|0},255,${Math.min(1,.15+z*.6+h*.45)})`,stir:z=>`rgba(127,243,255,${.5+z*.5})`};
 const GOLD={core:['#120703','#3a1606','#ff7a2a','#ff7a2a00'],dot:z=>`rgba(255,196,120,${.2+z*.65})`,hit:(z,h)=>`rgba(255,${196+h*55|0},${120+h*110|0},${Math.min(1,.2+z*.65+h*.45)})`,stir:z=>`rgba(255,240,190,${.5+z*.5})`};
 let goal=0,swap=0;
-const places=()=>{const m=W<800;return{big:[m?W*.85:home?W*.76:W*1.02,H*.46,m?Math.min(W*.6,360):Math.min(W*.34,H*.62,380)],small:[W*.3,H*.24,Math.max(28,Math.min(70,W*.045))]}};
+const places=()=>{const m=W<800;return{big:[m?W*.85:home?W*.76:document.body.dataset.page==='invoice'?W*.92:W*1.02,H*.46,m?Math.min(W*.6,360):Math.min(W*.34,H*.62,380)],small:[W*.3,H*.24,Math.max(28,Math.min(70,W*.045))]}};
 const sphere=(skin,[cx,cy,R],fx,main)=>{
 const g=x.createRadialGradient(cx-R*.4,cy-R*.2,R*.6,cx,cy,R*1.18);[0,.72,.85,1].forEach((at,n)=>g.addColorStop(at,skin.core[n]));x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.18,0,7);x.fill();
 // the big one turns with your drags; the small one just turns slowly by itself
@@ -32,7 +32,7 @@ x.fillStyle=document.body.dataset.page==='invoice'?'#000':'#dbe6ff';stars.forEac
 swap=still?goal:goal>swap?Math.min(goal,swap+.014):Math.max(goal,swap-.014);
 const e=swap*swap*(3-2*swap),{big,small}=places(),mix=(a,b,k,lift)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+Math.sin(k*Math.PI)*H*lift,a[2]+(b[2]-a[2])*k];
 [gx,gy,gr]=big;
-const dim=(W<800||!home)?.5:1;
+const dim=document.body.dataset.page!=='invoice'&&(W<800||!home)?.5:1;
 const items=[{skin:document.body.dataset.page==='invoice'?{...GOLD,core:['#b8330f','#e8481f','#ff5a3c','#ff5a3c00']}:BLUE,at:mix(big,small,e,.16),main:e<.5,fx:!still&&swap===0,alpha:dim+(1-dim)*e},{skin:GOLD,at:mix(small,big,e,-.16),main:e>=.5,fx:!still&&swap===1,alpha:1+(dim-1)*e}];
 // smaller first, so the bigger one passes in front
 items.sort((a,b)=>a.at[2]-b.at[2]).forEach(o=>{x.globalAlpha=o.alpha;sphere(o.skin,o.at,o.fx,o.main)});
