@@ -7,14 +7,15 @@ const BASE=.0025,cs=Math.cos(.35),sn=Math.sin(.35);let w=[0,BASE*cs,BASE*sn],hel
 let axes=[[1,0,0],[0,cs,sn],[0,-sn,cs]];
 const turn=v=>{const n=Math.hypot(...v);if(!n)return;const[i,j,k]=v.map(q=>q/n),C=Math.cos(n),S=Math.sin(n);
 axes=axes.map(([X,Y,Z])=>{const d=(i*X+j*Y+k*Z)*(1-C);return[X*C+(j*Z-k*Y)*S+i*d,Y*C+(k*X-i*Z)*S+j*d,Z*C+(i*Y-j*X)*S+k*d]})};
+// stars, placed as fractions of the screen so they survive resizing
+const stars=Array.from({length:180},()=>[Math.random(),Math.random(),Math.random()*6.3,Math.random()<.08?2.2:1.3]);
 function draw(){t+=BASE;if(!held){const n=Math.hypot(...w);if(performance.now()>coast&&n){const m=n+(BASE-n)*.03;w=w.map(q=>q*m/n)}turn(w)}x.clearRect(0,0,W,H);const m=W<800,R=m?W*.6:Math.min(W*.34,H*.62),cx=m?W*.85:home?W*.76:W*1.02,cy=H*.46,a=mx*1.2,b=my*.5;gx=cx;gy=cy;gr=R;
 const P=([ox,oy,oz])=>{const[px,py,pz]=[0,1,2].map(k=>axes[0][k]*ox+axes[1][k]*oy+axes[2][k]*oz);const X=px*Math.cos(a)+pz*Math.sin(a),Z=pz*Math.cos(a)-px*Math.sin(a),Y=py*Math.cos(b)-Z*Math.sin(b);return[cx+X*R,cy+Y*R,py*Math.sin(b)+Z*Math.cos(b)]};
+x.fillStyle='#dbe6ff';stars.forEach(([sx,sy,o,z])=>{x.globalAlpha=.45+.3*Math.sin(t*14+o);x.fillRect(sx*W,sy*H,z,z)});
 x.globalAlpha=(m||!home)?.5:1;
 const g=x.createRadialGradient(cx-R*.4,cy-R*.2,R*.6,cx,cy,R*1.18);g.addColorStop(0,'#05060c');g.addColorStop(.72,'#0b1533');g.addColorStop(.85,'#3b7bff');g.addColorStop(1,'#3b7bff00');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.18,0,7);x.fill();
 dots.forEach(d=>{const[px,py,z]=P(d);if(z>0){x.fillStyle=`rgba(170,200,255,${.15+z*.6})`;x.fillRect(px,py,2,2)}});
-hubs.forEach((h,i)=>{const n=hubs[(i+3)%hubs.length],A=P(h),B=P(n);if(A[2]<0||B[2]<0)return;const l=Math.hypot(h[0]+n[0],h[1]+n[1],h[2]+n[2])||1,M=P([0,1,2].map(k=>(h[k]+n[k])/l*1.45));
-x.strokeStyle='#ff5a3c';x.lineWidth=1.3;x.setLineDash([10,8]);x.lineDashOffset=-t*3000;x.beginPath();x.moveTo(A[0],A[1]);x.quadraticCurveTo(M[0],M[1],B[0],B[1]);x.stroke();x.setLineDash([]);
-x.fillStyle='#ffb199';[A,B].forEach(p=>{x.beginPath();x.arc(p[0],p[1],3+Math.sin(t*60+i),0,7);x.fill()})});
+hubs.forEach((h,i)=>{const n=hubs[(i+3)%hubs.length],A=P(h),B=P(n);if(A[2]<0||B[2]<0)return;x.fillStyle='#ffb199';[A,B].forEach(p=>{x.beginPath();x.arc(p[0],p[1],3+Math.sin(t*60+i),0,7);x.fill()})});
 x.globalAlpha=1;if(!still)requestAnimationFrame(draw)}
 draw();addEventListener('resize',()=>{size();if(still)draw()});
 const q=s=>document.querySelectorAll(s);
