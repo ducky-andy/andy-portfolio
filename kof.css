@@ -80,3 +80,4 @@ footer.site-foot a:hover,footer.site-foot a:focus-visible{color:#ffc53d;text-dec
 footer.site-foot .foot-base{border-top:4px solid #6e1d25}
 .lead{max-width:min(48rem,100%)}
 .lead{line-height:1.5}
+.foot-cols .icons{display:flex;gap:1rem}.foot-cols .icons a{padding:.3rem}.site-foot .icons svg{width:1.6rem;height:1.6rem}

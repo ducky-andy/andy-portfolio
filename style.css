@@ -137,3 +137,4 @@ body[data-page=index] .site-foot{padding-bottom:5rem}
 .contact-form textarea{width:100%;padding:.8rem 1rem;background:#000;border:1px solid var(--line);border-radius:.4rem;color:#fff;font:1rem var(--mono);resize:vertical}
 .contact-form .btn{justify-self:start}
 @media(max-width:800px){nav{grid-template-columns:repeat(4,1fr)}.site-foot nav{display:block}}
+.foot-cols .icons{display:flex;gap:1rem}.foot-cols .icons a{padding:.3rem}.site-foot .icons svg{width:1.6rem;height:1.6rem}
