@@ -79,3 +79,4 @@ footer.site-foot h3{color:#c79c3a;text-shadow:2px 2px 0 #6e1d25;text-transform:u
 footer.site-foot a:hover,footer.site-foot a:focus-visible{color:#ffc53d;text-decoration:none}
 footer.site-foot .foot-base{border-top:4px solid #6e1d25}
 .lead{max-width:min(48rem,100%)}
+.lead{line-height:1.5}
