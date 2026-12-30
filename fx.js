@@ -33,7 +33,7 @@ swap=still?goal:goal>swap?Math.min(goal,swap+.014):Math.max(goal,swap-.014);
 const e=swap*swap*(3-2*swap),{big,small}=places(),mix=(a,b,k,lift)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+Math.sin(k*Math.PI)*H*lift,a[2]+(b[2]-a[2])*k];
 [gx,gy,gr]=big;
 const dim=(W<800||!home)?.5:1;
-const items=[{skin:BLUE,at:mix(big,small,e,.16),main:e<.5,fx:!still&&swap===0,alpha:dim+(1-dim)*e},{skin:GOLD,at:mix(small,big,e,-.16),main:e>=.5,fx:!still&&swap===1,alpha:1+(dim-1)*e}];
+const items=[{skin:document.body.dataset.page==='invoice'?{...GOLD,core:['#b8330f','#e8481f','#ff5a3c','#ff5a3c00']}:BLUE,at:mix(big,small,e,.16),main:e<.5,fx:!still&&swap===0,alpha:dim+(1-dim)*e},{skin:GOLD,at:mix(small,big,e,-.16),main:e>=.5,fx:!still&&swap===1,alpha:1+(dim-1)*e}];
 // smaller first, so the bigger one passes in front
 items.sort((a,b)=>a.at[2]-b.at[2]).forEach(o=>{x.globalAlpha=o.alpha;sphere(o.skin,o.at,o.fx,o.main)});
 x.globalAlpha=1;if(!still)requestAnimationFrame(draw)}
