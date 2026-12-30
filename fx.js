@@ -27,7 +27,7 @@ hit=Math.max(0,1-Math.abs((py-cy)/R-wave)/.22);stir=Math.min(1,Math.hypot(o[0],o
 if(z<=0)return;const size=Math.max(1.3,Math.min(2,R/60))+hit*1.6+stir*1.5;
 x.fillStyle=stir>.15?skin.stir(z):hit?skin.hit(z,hit):skin.dot(z);x.fillRect(px-size/2,py-size/2,size,size)})};
 function draw(){t+=BASE;if(!held){const n=Math.hypot(...w);if(performance.now()>coast&&n){const m=n+(BASE-n)*.03;w=w.map(q=>q*m/n)}turn(w)}x.clearRect(0,0,W,H);
-x.fillStyle='#dbe6ff';stars.forEach(([sx,sy,o,z])=>{x.globalAlpha=.45+.3*Math.sin(t*14+o);x.fillRect(sx*W,sy*H,z,z)});
+x.fillStyle=document.body.dataset.page==='invoice'?'#000':'#dbe6ff';stars.forEach(([sx,sy,o,z])=>{x.globalAlpha=.45+.3*Math.sin(t*14+o);x.fillRect(sx*W,sy*H,z,z)});
 // move toward the goal; 0 means blue is big, 1 means the sun is big
 swap=still?goal:goal>swap?Math.min(goal,swap+.014):Math.max(goal,swap-.014);
 const e=swap*swap*(3-2*swap),{big,small}=places(),mix=(a,b,k,lift)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+Math.sin(k*Math.PI)*H*lift,a[2]+(b[2]-a[2])*k];

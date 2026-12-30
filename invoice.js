@@ -1,8 +1,8 @@
 (()=>{
 const $=id=>document.getElementById(id);
-const fields=['num','cur','date','due','terms','po','from','to','ship','disc','tax','shipfee','paid','conditions','notes'];
+const fields=['doc','num','cur','date','due','terms','po','from','to','ship','disc','tax','shipfee','paid','conditions','notes'];
 const blank=()=>({desc:'',qty:1,price:''});
-const fresh=()=>({num:'001',cur:'USD',terms:'',po:'',ship:'',disc:'',shipfee:'',paid:'',conditions:'',logo:'',date:'',due:'',from:'',to:'',tax:'',notes:'',items:[blank()]});
+const fresh=()=>({doc:'INVOICE',num:'001',cur:'USD',terms:'',po:'',ship:'',disc:'',shipfee:'',paid:'',conditions:'',logo:'',date:'',due:'',from:'',to:'',tax:'',notes:'',items:[blank()]});
 let s=fresh();
 try{const v=JSON.parse(localStorage.getItem('invoice'));if(v&&v.items)s={...s,...v}}catch(e){}
 if(!/^[A-Z]{3}$/.test(s.cur))s.cur='USD';
@@ -11,11 +11,14 @@ const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:s.cur}
 const cents=n=>Math.round((n+Number.EPSILON)*100)/100;
 const line=i=>cents((+i.qty||0)*(+i.price||0));
 function calc(){
-  const sub=s.items.reduce((a,i)=>a+line(i),0),disc=cents(sub*(+s.disc||0)/100),tax=cents((sub-disc)*(+s.tax||0)/100),total=sub-disc+tax+(+s.shipfee||0);
+  const sub=s.items.reduce((a,i)=>a+line(i),0),disc=cents(sub*(+s.disc||0)/100),tax=cents(s.taxflat?+s.tax||0:(sub-disc)*(+s.tax||0)/100),total=sub-disc+tax+(+s.shipfee||0);
   return {sub,disc,tax,total,bal:total-(+s.paid||0)};
 }
 function totals(){
   const c=calc();
+  const sym=new Intl.NumberFormat(undefined,{style:'currency',currency:s.cur}).formatToParts(0).find(p=>p.type==='currency').value;
+  document.querySelector('.sheet').style.setProperty('--sym',JSON.stringify(sym));
+  $('taxpre').classList.toggle('cash',!!s.taxflat);
   $('sub').textContent=money(c.sub);$('taxv').textContent=money(c.tax);$('total').textContent=money(c.total);$('bal').textContent=money(c.bal);
   document.querySelectorAll('.amt b').forEach((e,n)=>e.textContent=money(line(s.items[n])));
   save();
@@ -23,16 +26,18 @@ function totals(){
 function draw(){
   $('items').replaceChildren(...s.items.map((it,n)=>{
     const d=document.createElement('div');d.className='item';
-    d.innerHTML='<label class="desc">Description<input data-k="desc"></label><label>Qty<input data-k="qty" type="number" step="any" inputmode="decimal"></label><label>Price<input data-k="price" type="number" step="any" inputmode="decimal"></label><div class="amt"><b></b></div><div class="amt"><button class="x" aria-label="Remove item">✕</button></div>';
+    d.innerHTML='<label class="desc">Description<input data-k="desc" placeholder="Description of item/service..."></label><label>Quantity<input data-k="qty" type="number" step="any" inputmode="decimal"></label><label>Rate<span class="pre"><input data-k="price" type="number" step="any" inputmode="decimal" placeholder="0"></span></label><div class="amt"><b></b><button type="button" class="x" aria-label="Remove item">✕</button></div>';
     d.querySelectorAll('input').forEach(el=>{el.value=it[el.dataset.k];el.oninput=()=>{it[el.dataset.k]=el.value;totals()}});
     d.querySelector('button').onclick=()=>{s.items.splice(n,1);if(!s.items.length)s.items=[blank()];draw()};
     return d;
   }));
   totals();
 }
-function load(){fields.forEach(k=>$(k).value=s[k]);showLogo();draw()}
+function load(){fields.forEach(k=>$(k).value=s[k]);$('discrow').hidden=!+s.disc;$('shiprow').hidden=!+s.shipfee;showLogo();draw()}
 function showLogo(){$('logoimg').hidden=!s.logo;if(s.logo)$('logoimg').src=s.logo;else $('logoimg').removeAttribute('src')}
 fields.forEach(k=>$(k).oninput=()=>{s[k]=$(k).value;totals()});
+$('taxmode').onclick=()=>{s.taxflat=!s.taxflat;totals()};
+document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{$(b.dataset.show).hidden=false});
 $('add').onclick=()=>{s.items.push(blank());draw()};
 const codes=Intl.supportedValuesOf?Intl.supportedValuesOf('currency'):['USD','EUR','GBP','CAD','AUD','JPY','INR','MXN'];
 $('cur').replaceChildren(...codes.map(c=>new Option(c,c)));
@@ -51,9 +56,9 @@ function keep(){
 $('new').onclick=()=>{
   if(!keep())return;
   const next=String(Math.max(...past.map(v=>parseInt(v.num,10)||0))+1).padStart(3,'0');
-  s={...fresh(),num:next,cur:s.cur,logo:s.logo,from:s.from,tax:s.tax,notes:s.notes,conditions:s.conditions};list();load();
+  s={...fresh(),num:next,cur:s.cur,logo:s.logo,from:s.from,tax:s.tax,taxflat:s.taxflat,notes:s.notes,conditions:s.conditions};list();load();
 };
-$('hist').onchange=e=>{const v=past[e.target.value];if(e.target.value===''||!v)return;keep();s=structuredClone(v);list();load()};
+$('hist').onchange=e=>{const v=past[e.target.value];if(e.target.value===''||!v)return;keep();s={...fresh(),...structuredClone(v)};list();load()};
 list();
 // The PDF is drawn on canvas pages so any language or currency symbol comes out right
 async function makePdf(){
@@ -66,7 +71,7 @@ async function makePdf(){
   const block=(title,t,px,w)=>{if(!t)return;need(70);text(title,px,y,24,0,1);for(const l of wrap(t,w)){y+=32;need(0);text(l,px,y)}y+=56};
   page();
   if(s.logo){const i=new Image();i.src=s.logo;await i.decode();const k=Math.min(1,320/i.width,140/i.height);x.drawImage(i,M,y,i.width*k,i.height*k)}
-  text('INVOICE',W-M,y+50,56,1,1);
+  text(s.doc||'INVOICE',W-M,y+50,s.doc.length>10?36:56,1,1);
   [['Number',s.num],['Date',s.date],['Due',s.due],['Terms',s.terms],['PO',s.po]].filter(a=>a[1]).forEach((a,n)=>text(a[0]+': '+a[1],W-M,y+100+n*34,24,1));
   y+=300;block('From',s.from,M,500);
   block('Bill to',s.to,M,500);block('Ship to',s.ship,M,500);
@@ -86,7 +91,7 @@ async function makePdf(){
 $('pdf').onclick=async()=>{
   $('msg').textContent='';
   try{const l=document.createElement('a');l.href=URL.createObjectURL(await makePdf());
-  l.download='invoice-'+(s.num.replace(/[^\w-]/g,'')||'draft')+'.pdf';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),10000)}
+  l.download=((s.doc||'invoice').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-'))+'-'+(s.num.replace(/[^\w-]/g,'')||'draft')+'.pdf';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),10000)}
   catch(e){$('msg').textContent='The PDF was not saved. Tap Download PDF to try again.'}
 };
 load();
