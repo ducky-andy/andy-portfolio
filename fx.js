@@ -65,10 +65,12 @@ const face=()=>{jump.textContent=down()?'↑':'↓';jump.setAttribute('aria-labe
 jump.onclick=()=>{const behavior=still?'auto':'smooth';if(down()){root.style.scrollSnapType='';scrollTo({top:0,behavior})}else second.scrollIntoView({behavior})};
 addEventListener('scroll',face,{passive:true});face()}
 if(still)return;
-addEventListener('pointermove',e=>{if(home&&!held){mx=e.clientX/W-.5;my=e.clientY/H-.5}});
+// the globe only responds in the top section of the home page
+const top=e=>home&&(!second||e.clientY<second.getBoundingClientRect().top);
+addEventListener('pointermove',e=>{if(top(e)&&!held){mx=e.clientX/W-.5;my=e.clientY/H-.5}});
 // click and hold the globe to stop it, swipe to spin it
 const busy='a,button,input,summary,dialog,label,.win,.info,.block,.intro,.stats,iframe';
-const over=e=>home&&!e.target.closest(busy)&&Math.hypot(e.clientX-gx,e.clientY-gy)<gr;
+const over=e=>top(e)&&!e.target.closest(busy)&&Math.hypot(e.clientX-gx,e.clientY-gy)<gr;
 // while the globe is held, a finger moves the globe instead of the page
 document.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
 addEventListener('pointerdown',e=>{if(e.button||!over(e))return;e.preventDefault();held={id:e.pointerId,x:e.clientX,y:e.clientY,trail:[[e.timeStamp,e.clientX,e.clientY]]};document.body.style.userSelect='none';document.body.style.cursor='grabbing'});
