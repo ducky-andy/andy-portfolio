@@ -2,8 +2,13 @@
 let W,H,t=0,mx=0,my=0;const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();
 const dots=Array.from({length:1100},(_,i)=>{const y=1-2*(i+.5)/1100,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
 const hubs=[20,140,300,450,610,770,900,1040].map(i=>dots[i]);
-function draw(){t+=.0025;x.clearRect(0,0,W,H);const m=W<800,R=m?W*.6:Math.min(W*.34,H*.62),cx=m?W*.85:home?W*.76:W*1.02,cy=H*.46,a=t+mx*1.2,b=.35+my*.5;
-const P=([px,py,pz])=>{const X=px*Math.cos(a)+pz*Math.sin(a),Z=pz*Math.cos(a)-px*Math.sin(a),Y=py*Math.cos(b)-Z*Math.sin(b);return[cx+X*R,cy+Y*R,py*Math.sin(b)+Z*Math.cos(b)]};
+// globe spin: w is the turn per frame around the screen's x, y and z axes, so it can go any way
+const BASE=.0025,cs=Math.cos(.35),sn=Math.sin(.35);let w=[0,BASE*cs,BASE*sn],held=null,coast=0,gx=0,gy=0,gr=0;
+let axes=[[1,0,0],[0,cs,sn],[0,-sn,cs]];
+const turn=v=>{const n=Math.hypot(...v);if(!n)return;const[i,j,k]=v.map(q=>q/n),C=Math.cos(n),S=Math.sin(n);
+axes=axes.map(([X,Y,Z])=>{const d=(i*X+j*Y+k*Z)*(1-C);return[X*C+(j*Z-k*Y)*S+i*d,Y*C+(k*X-i*Z)*S+j*d,Z*C+(i*Y-j*X)*S+k*d]})};
+function draw(){t+=BASE;if(!held){const n=Math.hypot(...w);if(performance.now()>coast&&n){const m=n+(BASE-n)*.03;w=w.map(q=>q*m/n)}turn(w)}x.clearRect(0,0,W,H);const m=W<800,R=m?W*.6:Math.min(W*.34,H*.62),cx=m?W*.85:home?W*.76:W*1.02,cy=H*.46,a=mx*1.2,b=my*.5;gx=cx;gy=cy;gr=R;
+const P=([ox,oy,oz])=>{const[px,py,pz]=[0,1,2].map(k=>axes[0][k]*ox+axes[1][k]*oy+axes[2][k]*oz);const X=px*Math.cos(a)+pz*Math.sin(a),Z=pz*Math.cos(a)-px*Math.sin(a),Y=py*Math.cos(b)-Z*Math.sin(b);return[cx+X*R,cy+Y*R,py*Math.sin(b)+Z*Math.cos(b)]};
 x.globalAlpha=(m||!home)?.5:1;
 const g=x.createRadialGradient(cx-R*.4,cy-R*.2,R*.6,cx,cy,R*1.18);g.addColorStop(0,'#05060c');g.addColorStop(.72,'#0b1533');g.addColorStop(.85,'#3b7bff');g.addColorStop(1,'#3b7bff00');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.18,0,7);x.fill();
 dots.forEach(d=>{const[px,py,z]=P(d);if(z>0){x.fillStyle=`rgba(170,200,255,${.15+z*.6})`;x.fillRect(px,py,2,2)}});
@@ -55,7 +60,20 @@ const type=document.getElementById('type');if(type)type.textContent='IT support'
 const second=document.getElementById('more'),root=document.documentElement;root.style.scrollSnapType='';
 if(second)addEventListener('scroll',()=>{const d=second.getBoundingClientRect().top;if(d<-5)root.style.scrollSnapType='none';else if(d>5)root.style.scrollSnapType=''},{passive:true});
 if(still)return;
-addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5});
+addEventListener('pointermove',e=>{if(!held){mx=e.clientX/W-.5;my=e.clientY/H-.5}});
+// click and hold the globe to stop it, swipe to spin it
+const busy='a,button,input,summary,dialog,label,.win,.info,.block,.intro,.stats,iframe';
+const over=e=>!e.target.closest(busy)&&Math.hypot(e.clientX-gx,e.clientY-gy)<gr;
+// while the globe is held, a finger moves the globe instead of the page
+document.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
+addEventListener('pointerdown',e=>{if(e.button||!over(e))return;e.preventDefault();held={id:e.pointerId,x:e.clientX,y:e.clientY,trail:[[e.timeStamp,e.clientX,e.clientY]]};document.body.style.userSelect='none';document.body.style.cursor='grabbing'});
+addEventListener('pointermove',e=>{if(!held){document.body.style.cursor=over(e)?'grab':'';return}if(e.pointerId!==held.id)return;
+turn([-(e.clientY-held.y)/gr,(e.clientX-held.x)/gr,0]);held.x=e.clientX;held.y=e.clientY;held.trail.push([e.timeStamp,e.clientX,e.clientY]);while(held.trail.length>2&&e.timeStamp-held.trail[0][0]>100)held.trail.shift()});
+const drop=e=>{if(!held||e.pointerId!==held.id)return;const[t0,x0,y0]=held.trail[0],k=16.7/Math.max(e.timeStamp-t0,16)/gr,vx=-(held.y-y0)*k,vy=(held.x-x0)*k,speed=Math.hypot(vx,vy);
+// a swipe sets the new direction and speed for a moment; a still hold just carries on
+if(speed>.004){const m=Math.min(.12,speed)/speed;w=[vx*m,vy*m,0];coast=performance.now()+1200}
+held=null;document.body.style.userSelect='';document.body.style.cursor=''};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 q('.pill,.btn,.win,.info,.stats div,.block').forEach(el=>{const btn=el.matches('.pill,.btn');
 el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;el.style.setProperty('--x',X+'px');el.style.setProperty('--y',Y+'px');if(btn)el.style.transform=`translate(${(X-r.width/2)*.2}px,${(Y-r.height/2)*.35}px)`});
 el.addEventListener('pointerleave',()=>el.style.transform='');
