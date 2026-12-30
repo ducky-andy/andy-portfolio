@@ -138,3 +138,22 @@ body[data-page=index] .site-foot{padding-bottom:5rem}
 .contact-form .btn{justify-self:start}
 @media(max-width:800px){nav{grid-template-columns:repeat(4,1fr)}.site-foot nav{display:block}}
 .foot-cols .icons{display:flex;gap:1rem}.foot-cols .icons a{padding:.3rem}.site-foot .icons svg{width:1.6rem;height:1.6rem}
+
+/* home: four boxes, two on top and two below; one column on phones */
+body[data-page=index] .infos{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){body[data-page=index] .infos{grid-template-columns:minmax(0,1fr)}}
+/* hosting animation: lines of a web page load in, over and over */
+.load{fill:none;stroke-linecap:round;transform-box:fill-box;transform-origin:left;animation:load 2.6s ease-out infinite both}
+@keyframes load{0%{transform:scaleX(0);opacity:0}5%{opacity:1}40%,85%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+
+/* website hosting box flips over on hover, tap or keyboard focus */
+.info.flip{display:grid;padding:0;background:none;border:0;perspective:60rem;cursor:pointer}
+.flip-in{display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.flip:hover .flip-in,.flip:focus-within .flip-in{transform:rotateY(180deg)}
+.face{grid-area:1/1;min-width:0;padding:1.5rem;border:1px solid var(--line);border-radius:.6rem;background:radial-gradient(18rem circle at var(--x,-20rem) var(--y,-20rem),#ff5a3c2e,#0000),#0e0e12;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;border-color:var(--hot);pointer-events:none}
+.flip:hover .back,.flip:focus-within .back{pointer-events:auto}
+.back ul{list-style:none;padding:0;display:grid;gap:.8rem}
+.back a{display:flex;justify-content:space-between;gap:.8rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:.4rem;color:var(--ink);text-decoration:none;font-weight:500}
+.back a:hover,.back a:focus-visible{background:var(--hot);color:#0a0a0a}
+.turn{margin-top:1rem;font:.72rem var(--mono);text-transform:uppercase;color:var(--hot)}
