@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice | Andy Solis</title><link rel="icon" href="invoice.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script><style>
+.sheet{background:#0e0e12d9;border:1px solid var(--line);border-top:4px solid var(--hot);border-radius:.6rem;padding:clamp(1rem,4vw,2.5rem);max-width:52rem}
+.sheet label,.tools label{display:block;min-width:0;font:.75rem var(--mono);text-transform:uppercase;color:#aaa6a0}
+.sheet input,.sheet textarea,.sheet select,.tools select{display:block;width:100%;margin:.3rem 0 1rem;padding:.7rem .8rem;background:#000;border:1px solid var(--line);border-radius:.4rem;color:#fff;font:1rem var(--mono)}
+.sheet textarea{resize:vertical}
+.sheet :focus-visible,.tools select:focus-visible{outline:2px solid var(--hot)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:0 1.5rem}
+.item{display:grid;grid-template-columns:1fr 1.4fr 1.4fr auto;gap:0 .6rem;align-items:end;border-bottom:1px solid var(--line);margin-bottom:1rem}
+.item .desc{grid-column:1/-1}.amt{text-align:right;padding-bottom:1.7rem}
+.x{background:none;border:0;color:var(--hot);cursor:pointer;margin-left:.5rem}
+.totals{max-width:20rem;margin:1.5rem 0 1.5rem auto}.totals div{display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0}
+.totals .grand{background:var(--hot);color:#0a0a0a;border-radius:.4rem;padding:.8rem;font-size:1.3rem;font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem}
+@media print{#bg,nav,.band,h1,footer,.tools,button,input[type=file]{display:none!important}body{background:#fff;color:#000;padding:0}.sheet{background:#fff;border:0;padding:0}.sheet input,.sheet textarea,.sheet select,.sheet label{background:#fff;color:#000;border:0}::placeholder{color:transparent}}
+</style></head><body data-page="invoice"><canvas id="bg" aria-hidden="true"></canvas><nav><a class="logo" href="index.html">ANDY SOLIS</a><a class="pill" href="index.html">Home</a><a class="pill" href="about.html">About</a><a class="pill" href="skills.html">Skills</a><a class="pill" href="contact.html">Contact</a></nav><div class="band" aria-hidden="true"><span>Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ </span><span>Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ Invoice ✦ </span></div><main><h1 aria-label="Invoice"><span class="w"><i style="--i:0">I</i><i style="--i:1">n</i><i style="--i:2">v</i><i style="--i:3">o</i><i style="--i:4">i</i><i style="--i:5">c</i><i style="--i:6">e</i></span></h1><div class="sheet">
+<img id="logoimg" alt="Your logo" hidden style="max-height:80px;max-width:200px">
+<label>Logo<input id="logo" type="file" accept="image/*"></label>
+<div class="two">
+<label>Invoice number<input id="num"></label>
+<label>Currency<select id="cur"></select></label>
+<label>Date<input id="date" type="date"></label>
+<label>Due date<input id="due" type="date"></label>
+<label>Payment terms<input id="terms" placeholder="Net 14"></label>
+<label>PO number<input id="po"></label>
+<label>From<textarea id="from" rows="3" placeholder="Your name, address, email"></textarea></label>
+<label>Bill to<textarea id="to" rows="3" placeholder="Client name, address, email"></textarea></label>
+<label>Ship to (optional)<textarea id="ship" rows="2"></textarea></label>
+</div>
+<h2>Items</h2>
+<div id="items"></div>
+<button type="button" class="btn" id="add">Add item</button>
+<div class="totals">
+<div><span>Subtotal</span><span id="sub"></span></div>
+<label>Discount (%)<input id="disc" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>Tax rate (%)<input id="tax" type="number" min="0" step="any" inputmode="decimal"></label>
+<div><span>Tax</span><span id="taxv"></span></div>
+<label>Shipping<input id="shipfee" type="number" min="0" step="any" inputmode="decimal"></label>
+<div><span>Total</span><span id="total"></span></div>
+<label>Amount paid<input id="paid" type="number" min="0" step="any" inputmode="decimal"></label>
+<div class="grand"><span>Balance due</span><span id="bal"></span></div>
+</div>
+<label>Terms<textarea id="conditions" rows="2" placeholder="Late fees, returns"></textarea></label>
+<label>Payment details and notes<textarea id="notes" rows="3" placeholder="Bank details, payment terms, thank-you note"></textarea></label>
+</div><div class="tools"><button type="button" class="btn hot" id="pdf">Download PDF</button><button type="button" class="btn" id="new">Save and start new</button><label>Saved invoices<select id="hist"></select></label></div>
+<p id="msg" role="status" style="max-width:720px;margin:auto"></p>
+</main><footer id="contact" class="site-foot"><div class="foot-cols"><div><h3>Andy Solis</h3><p>Owner, A&amp;J General Construction</p><p>IT support, networks and gate automation.</p><p class="place"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Texas, USA</span></p><p>English and Spanish</p></div><nav aria-label="Footer"><h3>Pages</h3><a href="index.html">Home</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav><div><h3>Contact</h3><div class="icons"><a href="contact.html" aria-label="Email me" title="Email me"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a><a href="https://www.instagram.com/duckyandy.sns/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a><a href="invoice.html" aria-label="Invoice generator"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></a></div></div></div><div class="foot-base"><p>© 2026 Andy Solis</p><p class="version">Version 2.8.1</p></div></footer><script src="fx.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="invoice.js"></script></body></html>
