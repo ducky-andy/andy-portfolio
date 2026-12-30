@@ -59,6 +59,11 @@ const type=document.getElementById('type');if(type)type.textContent='IT support'
 // snap only between the two home sections, then let the page scroll freely
 const second=document.getElementById('more'),root=document.documentElement;root.style.scrollSnapType='';
 if(second)addEventListener('scroll',()=>{const d=second.getBoundingClientRect().top;if(d<-5)root.style.scrollSnapType='none';else if(d>5)root.style.scrollSnapType=''},{passive:true});
+// round button: down to the second section, then back up to the top
+const jump=document.getElementById('jump');if(jump&&second){const down=()=>second.getBoundingClientRect().top<innerHeight*.5;
+const face=()=>{jump.textContent=down()?'↑':'↓';jump.setAttribute('aria-label',down()?'Back to the top':'Go to the next section')};
+jump.onclick=()=>{const behavior=still?'auto':'smooth';if(down()){root.style.scrollSnapType='';scrollTo({top:0,behavior})}else second.scrollIntoView({behavior})};
+addEventListener('scroll',face,{passive:true});face()}
 if(still)return;
 addEventListener('pointermove',e=>{if(!held){mx=e.clientX/W-.5;my=e.clientY/H-.5}});
 // click and hold the globe to stop it, swipe to spin it

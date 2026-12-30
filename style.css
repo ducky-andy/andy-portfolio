@@ -116,3 +116,8 @@ html:has(body[data-page=index]){scroll-snap-type:y mandatory;scroll-behavior:smo
 
 /* first screen: centered top to bottom, lined up on the left */
 .hero{align-items:flex-start;justify-content:center;text-align:left}.hero h1{max-width:100%}
+
+/* round up / down button on the home page */
+#jump{position:fixed;left:50%;bottom:1rem;translate:-50% 0;z-index:15;width:3.2rem;height:3.2rem;border-radius:50%;border:2px solid var(--hot);background:#0d0d10;color:var(--ink);font:1.4rem var(--mono);cursor:pointer}
+#jump:hover,#jump:focus-visible{background:var(--hot);color:#0a0a0a}
+body[data-page=index] .site-foot{padding-bottom:5rem}
