@@ -101,3 +101,18 @@ button.maptile{font:inherit;color:inherit;text-align:center;cursor:pointer;displ
 #mapbox{width:min(60rem,98vw);height:96vh;height:96dvh;max-height:96dvh;padding:.6rem}
 #mapbox[open]{display:flex;flex-direction:column}
 #mapbox>div{flex:1;min-height:0}#mapbox .map{width:100%;height:100%;max-width:100%;max-height:none}
+
+/* home page in two sections */
+.hero{min-height:calc(100vh - 8rem);min-height:calc(100svh - 8rem);position:relative}
+.cue{align-self:center;margin-top:auto;padding:1rem;font:.75rem var(--mono);text-transform:uppercase;color:var(--ink)}
+#more{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:1rem;scroll-margin-top:1rem}
+@media(max-width:800px){#more{display:block}#more>*{margin-top:1rem}}
+
+/* home page: each scroll snaps to the next full screen */
+html:has(body[data-page=index]){scroll-snap-type:y mandatory;scroll-behavior:smooth}
+.hero{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:12rem}
+#more{scroll-snap-align:start;min-height:100vh;min-height:100svh;align-content:center;padding:1rem 0}
+@media(prefers-reduced-motion:reduce){html:has(body[data-page=index]){scroll-behavior:auto}}
+
+/* first screen: centered top to bottom, lined up on the left */
+.hero{align-items:flex-start;justify-content:center;text-align:left}.hero h1{max-width:100%}

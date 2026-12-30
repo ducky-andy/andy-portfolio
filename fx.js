@@ -51,6 +51,9 @@ requestAnimationFrame(pull)})()}
 }
 q('[data-c]').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById('cmd');i.value=b.dataset.c;i.onkeydown({key:'Enter',target:i})}));
 const type=document.getElementById('type');if(type)type.textContent='IT support';
+// snap only between the two home sections, then let the page scroll freely
+const second=document.getElementById('more'),root=document.documentElement;root.style.scrollSnapType='';
+if(second)addEventListener('scroll',()=>{const d=second.getBoundingClientRect().top;if(d<-5)root.style.scrollSnapType='none';else if(d>5)root.style.scrollSnapType=''},{passive:true});
 if(still)return;
 addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5});
 q('.pill,.btn,.win,.info,.stats div,.block').forEach(el=>{const btn=el.matches('.pill,.btn');
