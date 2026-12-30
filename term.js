@@ -2,6 +2,9 @@
 // secret command: pixelate the screen, play the sound, switch pages when it ends
 const snd=new Audio('challenger.mp3');snd.preload='auto';snd.volume=.35;let cover=null,frame=0,timer=0;
 function challenger(){if(cover)return;
+// start downloading the KOF page's files while the animation plays
+['kof.css','kof.js'].forEach(f=>{const l=document.createElement('link');l.rel='prefetch';l.href=f;document.head.append(l)});
+['logo.png','portrait-iori.png','portrait-ryo.png','portrait-kula.png'].forEach(f=>{new Image().src='https://pub-bbb2914862e94adcacaaaa40463cb448.r2.dev/kof-media/'+f});
 const c=cover=document.createElement('canvas'),x=c.getContext('2d'),size=24,W=c.width=Math.ceil(innerWidth/size),H=c.height=Math.ceil(innerHeight/size);
 c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:100;image-rendering:pixelated';c.setAttribute('aria-hidden','true');document.body.append(c);document.activeElement.blur();
 const cells=Array.from({length:W*H},(_,i)=>i).sort(()=>Math.random()-.5),still=matchMedia('(prefers-reduced-motion:reduce)').matches,colors=['#050506','#050506','#050506','#0b1533','#3b7bff','#ff5a3c'];
