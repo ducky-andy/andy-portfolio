@@ -23,4 +23,11 @@ const song=new Audio('https://pub-bbb2914862e94adcacaaaa40463cb448.r2.dev/kof-me
 $('vol').oninput=e=>song.volume=e.target.value/100;
 $('volbtn').onclick=e=>{const p=$('panel');p.hidden=!p.hidden;e.target.setAttribute('aria-expanded',!p.hidden)};
 mb.onclick=()=>{if(song.paused)song.play().then(()=>mb.textContent='♪ Music: on').catch(()=>mb.textContent='Music did not play');else{song.pause();mb.textContent='♪ Music: off'}}
+// start the music when the page opens. if the browser blocks it, start on the first click or key press
+const events=['click','keydown'];
+const stopWaiting=()=>events.forEach(e=>removeEventListener(e,first,true));
+const start=()=>song.play().then(()=>{mb.textContent='♪ Music: on';stopWaiting()});
+// the music button and the videos handle themselves
+function first(e){if(e.target.closest&&e.target.closest('#music,#screen'))return stopWaiting();start().catch(()=>{})}
+start().catch(()=>events.forEach(e=>addEventListener(e,first,true)));
 })();

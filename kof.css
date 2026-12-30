@@ -73,3 +73,8 @@ footer .foot-links{justify-content:center;text-transform:none}
 footer.site-foot{width:auto;max-width:64rem;margin:2rem auto 0;padding:1.2rem;color:#7d89b5;font-size:.55rem}
 .site-foot h3{font-size:.65rem}.foot-base{font-size:.45rem}
 .site-foot h3{color:#a9b3d6}.site-foot .version{color:inherit}
+/* KOF theme for the footer */
+footer.site-foot{background:#000d;border:4px solid #8f7030;box-shadow:0 0 0 4px #6e1d25,6px 10px 0 #000}
+footer.site-foot h3{color:#c79c3a;text-shadow:2px 2px 0 #6e1d25;text-transform:uppercase}
+footer.site-foot a:hover,footer.site-foot a:focus-visible{color:#ffc53d;text-decoration:none}
+footer.site-foot .foot-base{border-top:4px solid #6e1d25}

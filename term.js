@@ -1,6 +1,6 @@
 (()=>{
 // secret command: pixelate the screen, play the sound, switch pages when it ends
-const snd=new Audio('challenger.mp3');snd.preload='auto';let cover=null,frame=0,timer=0;
+const snd=new Audio('challenger.mp3');snd.preload='auto';snd.volume=.35;let cover=null,frame=0,timer=0;
 function challenger(){if(cover)return;
 const c=cover=document.createElement('canvas'),x=c.getContext('2d'),size=24,W=c.width=Math.ceil(innerWidth/size),H=c.height=Math.ceil(innerHeight/size);
 c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:100;image-rendering:pixelated';c.setAttribute('aria-hidden','true');document.body.append(c);document.activeElement.blur();
@@ -11,7 +11,9 @@ if(q<1)frame=requestAnimationFrame(step);else{c.style.transition='filter 1s';c.s
 let gone=false;const go=()=>{if(!gone){gone=true;location.href='kof.html'}};
 // if the sound can't play, still move on
 const fail=()=>{timer=setTimeout(go,1500)};
-snd.onended=go;snd.onerror=fail;snd.currentTime=0;snd.play().catch(fail)}
+snd.onended=go;
+// switch pages half a second before the sound ends
+snd.onplaying=()=>{clearTimeout(timer);if(Number.isFinite(snd.duration))timer=setTimeout(go,Math.max(0,snd.duration-snd.currentTime-.5)*1000)};snd.onerror=fail;snd.currentTime=0;snd.play().catch(fail)}
 // coming back with the browser's Back button: clear the cover
 addEventListener('pageshow',()=>{if(cover){cancelAnimationFrame(frame);clearTimeout(timer);snd.pause();cover.remove();cover=null}});
 const cmds={help:'Commands:\n  help\n  skills\n  projects\n  school\n  contact\n  soundcloud\n  instagram\n  youtube\n  kof 2002\n  clear',projects:'Proxmox cluster, Active Directory access, SQL data work, 3 gaming PCs, gates and cameras, website hosting, cartridge battery replacement, controller joystick replacement, console modding',skills:'Cisco (basic), Packet Tracer, Wireshark, Ubuntu, Ubuntu Server, Windows, Windows Server, Active Directory, Remote Desktop, Proxmox, VMware, VirtualBox, SQL Server, Cloudflare Pages and R2, GitHub, soldering, console repair and modding',school:'2027, TSTC, Waco, TX',contact:'andysolis000@gmail.com'};
