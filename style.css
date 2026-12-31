@@ -165,12 +165,12 @@ body[data-page=index] .infos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .golink:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
 .go{display:inline-block;margin-top:1rem;font:.75rem var(--mono);text-transform:uppercase;color:var(--hot)}
 .golink:hover .go{text-decoration:underline}
-/* arriving from the Host box: the hosting card flips to its links and glows */
+/* arriving from the Host box: the hosting card glows for a second, then flips to its links */
 #hosting{scroll-margin-top:30vh}
-.flip:target .flip-in{transform:rotateY(180deg);animation:arrive .8s .4s cubic-bezier(.3,1.3,.5,1) backwards}
+.flip:target .flip-in{transform:rotateY(180deg);animation:arrive .8s 1.2s cubic-bezier(.3,1.3,.5,1) backwards}
 @keyframes arrive{from{transform:none}}
-.flip:target .face{border-color:var(--hot);animation:glow 1.4s ease-in-out infinite alternate}
-.flip:target .back{pointer-events:auto;box-shadow:0 0 28px #ff5a3caa}
+.flip:target .face{border-color:var(--hot);animation:glow .6s ease-in-out infinite alternate}
+.flip:target .back{animation-duration:1.4s;pointer-events:auto;box-shadow:0 0 28px #ff5a3caa}
 @keyframes glow{from{box-shadow:0 0 8px #ff5a3c55}to{box-shadow:0 0 38px #ff5a3cdd}}
 .flip:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
 .flip:target{outline:0}
